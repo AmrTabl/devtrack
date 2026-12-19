@@ -66,7 +66,7 @@ export default function Tracker() {
         ))}
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-5 gap-4 items-start">
+      <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-4 gap-4 items-start">
         {STATUSES.map((s) => {
           const items = visible.filter((a) => a.status === s.key);
           return (

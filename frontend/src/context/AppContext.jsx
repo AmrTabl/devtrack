@@ -1,22 +1,8 @@
-import { createContext, useContext } from 'react';
+import { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import * as api from '../services/api.js';
 import useLocalStorage from '../hooks/useLocalStorage.js';
 import { todayISO } from '../utils/helpers.js';
 
-const day = 864e5;
-const now = Date.now();
-const daysAgo = (n) => new Date(now - n * day).toISOString().slice(0, 10);
-const base = { url: '', appliedDate: '', contactEmail: '', followUpDate: '', notes: '' };
-
-// Demo data is only given to the demo account. New accounts start empty.
-const seedApps = [
-  { ...base, id: 'a1', title: 'UI Engineer', company: 'GitHub', type: 'Full-time', salary: '$130k - $160k', status: 'saved', updatedAt: now - 1 * day },
-  { ...base, id: 'a2', title: 'Frontend Architect', company: 'Notion', type: 'Remote', salary: '$140k - $170k', status: 'saved', updatedAt: now - 3 * day },
-  { ...base, id: 'a3', title: 'Senior Frontend Engineer', company: 'Linear', type: 'Full-time', salary: '$120k - $150k', status: 'applied', appliedDate: daysAgo(2), url: 'https://linear.app/careers', updatedAt: now - 2 * day },
-  { ...base, id: 'a4', title: 'React Specialist', company: 'Vercel', type: 'Remote', salary: '$115k - $145k', status: 'interview', appliedDate: daysAgo(5), notes: 'Tech Round: Tomorrow at 4 PM', contactEmail: 'recruiter@vercel.example', followUpDate: daysAgo(-3), updatedAt: now - 5 * day },
-  { ...base, id: 'a5', title: 'Fullstack Developer', company: 'Stripe', type: 'Full-time', salary: '$145,000', status: 'offer', appliedDate: daysAgo(12), notes: 'Deadline: Nov 2', updatedAt: now - 7 * day },
-  { ...base, id: 'a6', title: 'Web Developer', company: 'Figma', type: 'Contract', salary: '$90k - $110k', status: 'closed', appliedDate: daysAgo(20), notes: 'Position was filled', updatedAt: now - 10 * day },
-  { ...base, id: 'a7', title: 'Frontend Intern', company: 'Canva', type: 'Internship', salary: '', status: 'saved', updatedAt: now - 4 * day },
-];
 const demoUser = { id: 'demo', name: 'Farida Emad', email: 'farida@example.com', password: 'password123' };
 const demoProfile = { title: 'Frontend Developer', github: '', bio: '', openToWork: true, skills: ['React', 'TypeScript', 'Tailwind CSS'] };
 const emptyProfile = { title: '', github: '', bio: '', openToWork: true, skills: [] };
@@ -61,26 +47,84 @@ export function AppProvider({ children }) {
 // Part 2: the data that belongs to one user (applications, saved jobs, profile).
 function DataLayer({ uid, auth, children }) {
   const isDemo = uid === 'demo';
-  const [applications, setApplications] = useLocalStorage(`dt_apps_${uid}`, isDemo ? seedApps : []);
+  const [applications, setApplications] = useState([]);
+  const [appsLoading, setAppsLoading] = useState(uid !== 'guest');
+  const [appsError, setAppsError] = useState(false);
+  const [toast, setToast] = useState(null);
+
+  // READ
+  const loadApplications = useCallback(async () => {
+    if (uid === 'guest') return;
+    setAppsLoading(true);
+    setAppsError(false);
+    try {
+      setApplications(await api.getApplications(uid));
+    } catch {
+      setAppsError(true);
+    } finally {
+      setAppsLoading(false);
+    }
+  }, [uid]);
+  useEffect(() => { loadApplications(); }, [loadApplications]);
+
+  // Hide the message after 3 seconds.
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(() => setToast(null), 3000);
+    return () => clearTimeout(timer);
+  }, [toast]);
   const [savedIds, setSavedIds] = useLocalStorage(`dt_saved_${uid}`, isDemo ? [3, 4] : []);
   const [profile, setProfile] = useLocalStorage(`dt_profile_${uid}`, isDemo ? demoProfile : emptyProfile);
 
   const toggleSaved = (id) => setSavedIds((ids) => (ids.includes(id) ? ids.filter((i) => i !== id) : [...ids, id]));
 
-  const addApplication = (data) => setApplications((apps) => [{ ...data, id: `a${Date.now()}`, updatedAt: Date.now() }, ...apps]);
-  const updateApplication = (id, data) =>
-    setApplications((apps) => apps.map((a) => (a.id === id ? { ...a, ...data, updatedAt: Date.now() } : a)));
-  const deleteApplication = (id) => setApplications((apps) => apps.filter((a) => a.id !== id));
+  // CREATE, UPDATE, DELETE: each one returns true if it worked.
+  const addApplication = async (data) => {
+    try {
+      const saved = await api.createApplication({ ...data, id: `a${Date.now()}`, userId: uid, updatedAt: Date.now() });
+      setApplications((apps) => [saved, ...apps]);
+      setToast('Application added');
+      return true;
+    } catch {
+      setToast('Could not add the application. Try again.');
+      return false;
+    }
+  };
+  const updateApplication = async (id, data) => {
+    try {
+      const saved = await api.patchApplication(id, { ...data, updatedAt: Date.now() });
+      setApplications((apps) => apps.map((a) => (a.id === id ? saved : a)));
+      setToast('Application updated');
+      return true;
+    } catch {
+      setToast('Could not update the application. Try again.');
+      return false;
+    }
+  };
+  const deleteApplication = async (id) => {
+    try {
+      await api.removeApplication(id);
+      setApplications((apps) => apps.filter((a) => a.id !== id));
+      setToast('Application deleted');
+      return true;
+    } catch {
+      setToast('Could not delete the application. Try again.');
+      return false;
+    }
+  };
   // Moving to any stage after "Saved" also sets the applied date if it is empty.
-  const moveApplication = (id, status) =>
-    setApplications((apps) =>
-      apps.map((a) => (a.id === id ? { ...a, status, appliedDate: status !== 'saved' && !a.appliedDate ? todayISO() : a.appliedDate, updatedAt: Date.now() } : a)));
+  const moveApplication = (id, status) => {
+    const old = applications.find((a) => a.id === id);
+    const appliedDate = status !== 'saved' && !old.appliedDate ? todayISO() : old.appliedDate;
+    return updateApplication(id, { status, appliedDate });
+  };
 
   return (
     <AppContext.Provider
-      value={{ ...auth, applications, addApplication, updateApplication, deleteApplication, moveApplication, savedIds, toggleSaved, profile, setProfile }}
+      value={{ ...auth, appsLoading, appsError, loadApplications, applications, addApplication, updateApplication, deleteApplication, moveApplication, savedIds, toggleSaved, profile, setProfile }}
     >
       {children}
+      {toast && <div role="status" className="fixed bottom-4 right-4 z-50 bg-slate-900 text-white text-sm px-4 py-3 rounded-xl shadow-lg">{toast}</div>}
     </AppContext.Provider>
   );
 }

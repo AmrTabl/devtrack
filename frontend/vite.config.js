@@ -1,10 +1,7 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
-import { fileURLToPath } from 'node:url';
 
-// The mock data lives in ../backend, so we add an alias and allow Vite to read that folder.
-export default defineConfig({
-  plugins: [react()],
-  resolve: { alias: { '@backend': fileURLToPath(new URL('../backend', import.meta.url)) } },
-  server: { fs: { allow: ['..'] } },
-});
+// Requests to /api go to the JSON Server mock API (npm run api).
+const proxy = { '/api': { target: 'http://localhost:3001', rewrite: (path) => path.replace(/^\/api/, '') } };
+
+export default defineConfig({ plugins: [react()], server: { proxy }, preview: { proxy } });

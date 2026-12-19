@@ -19,7 +19,7 @@ export default function ApplicationForm() {
   if (id && !existing) return <NotFound />;
 
   const onChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
-  const onSubmit = (e) => {
+  const onSubmit = async (e) => {
     e.preventDefault();
     const errs = {};
     if (!form.title.trim()) errs.title = 'Job title is required.';
@@ -31,8 +31,8 @@ export default function ApplicationForm() {
     setErrors(errs);
     if (hasErrors(errs)) return;
     const { id: _id, updatedAt: _u, ...data } = form;
-    existing ? updateApplication(existing.id, data) : addApplication(data);
-    navigate('/tracker');
+    const ok = existing ? await updateApplication(existing.id, data) : await addApplication(data);
+    if (ok) navigate('/tracker');
   };
   const idx = STATUSES.findIndex((s) => s.key === form.status);
 

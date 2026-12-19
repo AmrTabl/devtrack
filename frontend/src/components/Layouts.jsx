@@ -1,5 +1,6 @@
 import { Link, Navigate, Outlet, useLocation } from 'react-router-dom';
 import Navbar from './Navbar.jsx';
+import FetchStatus from './FetchStatus.jsx';
 import Footer from './Footer.jsx';
 import { useApp } from '../context/AppContext.jsx';
 
@@ -30,7 +31,8 @@ export function AuthLayout() {
 }
 
 export function ProtectedRoute() {
-  const { user } = useApp();
+  const { user, appsLoading, appsError, loadApplications } = useApp();
   const location = useLocation();
+  if (user && (appsLoading || appsError)) return <FetchStatus loading={appsLoading} onRetry={loadApplications} />;
   return user ? <Outlet /> : <Navigate to="/login" state={{ from: location.pathname }} replace />;
 }

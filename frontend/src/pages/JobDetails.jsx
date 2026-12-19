@@ -1,5 +1,6 @@
 import { Link, useParams, useNavigate } from 'react-router-dom';
-import jobs from '@backend/jobs.json';
+import useFetch from '../hooks/useFetch.js';
+import FetchStatus from '../components/FetchStatus.jsx';
 import CompanyLogo from '../components/CompanyLogo.jsx';
 import Button from '../components/Button.jsx';
 import NotFound from './NotFound.jsx';
@@ -9,7 +10,9 @@ export default function JobDetails() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { user, applications, savedIds, toggleSaved } = useApp();
-  const job = jobs.find((j) => j.id === Number(id));
+  const { data: job, loading, error, retry } = useFetch(`/api/jobs/${encodeURIComponent(id)}`);
+  if (error?.status === 404) return <NotFound />;
+  if (loading || error) return <FetchStatus loading={loading} onRetry={retry} />;
   if (!job) return <NotFound />;
 
   const saved = savedIds.includes(job.id);
@@ -53,6 +56,10 @@ export default function JobDetails() {
             <div>
               <h2 className="text-lg font-bold text-slate-900 mb-3">About the Role</h2>
               <p className="text-sm text-slate-600 leading-relaxed">{job.description}</p>
+            </div>
+            <div>
+              <h2 className="text-lg font-bold text-slate-900 mb-3">About {job.company}</h2>
+              <p className="text-sm text-slate-600 leading-relaxed">{job.about}</p>
             </div>
             {section('Responsibilities', job.responsibilities)}
             {section('Requirements', job.requirements)}

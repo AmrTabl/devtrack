@@ -2,8 +2,10 @@
 export const STATUSES = [
   { key: 'saved', label: 'Saved', dot: 'bg-slate-400', badge: 'bg-slate-200 text-slate-700', color: '#64748b' },
   { key: 'applied', label: 'Applied', dot: 'bg-amber-500', badge: 'bg-amber-100 text-amber-800', color: '#d97706' },
+  { key: 'screening', label: 'Screening', dot: 'bg-violet-500', badge: 'bg-violet-100 text-violet-700', color: '#7c3aed' },
   { key: 'interview', label: 'Interviewing', dot: 'bg-blue-500', badge: 'bg-blue-100 text-blue-700', color: '#2563eb' },
   { key: 'offer', label: 'Offer', dot: 'bg-emerald-500', badge: 'bg-emerald-100 text-emerald-700', color: '#059669' },
+  { key: 'rejected', label: 'Rejected', dot: 'bg-orange-500', badge: 'bg-orange-100 text-orange-800', color: '#ea580c' },
   { key: 'closed', label: 'Closed', dot: 'bg-rose-500', badge: 'bg-rose-100 text-rose-700', color: '#e11d48' },
 ];
 

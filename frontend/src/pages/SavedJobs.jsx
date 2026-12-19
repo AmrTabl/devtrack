@@ -1,12 +1,16 @@
 import { Link } from 'react-router-dom';
-import jobs from '@backend/jobs.json';
+import useFetch from '../hooks/useFetch.js';
+import FetchStatus from '../components/FetchStatus.jsx';
 import CompanyLogo from '../components/CompanyLogo.jsx';
 import Button from '../components/Button.jsx';
 import { useApp } from '../context/AppContext.jsx';
 
 export default function SavedJobs() {
   const { savedIds, toggleSaved } = useApp();
+  const { data, loading, error, retry } = useFetch('/api/jobs');
+  const jobs = data ?? [];
   const saved = jobs.filter((j) => savedIds.includes(j.id));
+  if (loading || error) return <FetchStatus loading={loading} onRetry={retry} />;
   return (
     <>
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">

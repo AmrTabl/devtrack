@@ -32,7 +32,7 @@ src/
 ├── App.jsx       Routes
 └── main.jsx
 ```
-Mock data lives in `../backend/jobs.json` and is imported with the `@backend` alias (see `vite.config.js`).
+Mock data lives in `../backend/db.json` and is served by JSON Server (`npm run api`).
 
 ## Notes
 - Authentication is simulated on the client only (not secure; for coursework).
