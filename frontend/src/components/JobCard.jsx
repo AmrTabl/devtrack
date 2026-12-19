@@ -1,7 +1,8 @@
+import { memo } from 'react';
 import { Link } from 'react-router-dom';
 import CompanyLogo from './CompanyLogo.jsx';
 
-export default function JobCard({ job, saved, onToggleSave }) {
+function JobCard({ job, saved, onToggleSave }) {
   return (
     <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3 hover:border-emerald-500 transition-all">
       <div className="flex justify-between items-start">
@@ -28,3 +29,6 @@ export default function JobCard({ job, saved, onToggleSave }) {
     </div>
   );
 }
+
+// Re-render a card only when its own props change.
+export default memo(JobCard);

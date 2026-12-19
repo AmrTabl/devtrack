@@ -6,6 +6,14 @@
 DevTrack helps software engineering students search tech jobs, bookmark them, and track each application
 through the stages Saved → Applied → Interviewing → Offer → Closed.
 
+## Bonus Features Implemented
+| Track | Files (in `frontend/src`) | How to test |
+|---|---|---|
+| 1. Code splitting and memoization | `App.jsx`, `components/JobCard.jsx`, `pages/Dashboard.jsx`, `context/AppContext.jsx` | Network tab: page files load when opened |
+| 2. Custom hooks and URL state | `hooks/`, `pages/Jobs.jsx` | Filter jobs, then refresh: filters stay |
+| 3. Drag and drop, optimistic UI, theme, shortcuts | `pages/Tracker.jsx`, `components/DragAndDrop.jsx`, `context/`, `components/QuickSearch.jsx` | Drag a card; stop the API and move a card (it goes back); moon button; Ctrl+K and Esc |
+| 4. Tests and CI/CD | `../tests/`, `../.github/workflows/ci.yml`, `../deployment/README.md` | `npm test`; live URL: [add after deploying] |
+
 ## Repository structure
 | Folder | Content |
 |---|---|

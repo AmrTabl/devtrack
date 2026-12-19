@@ -1,3 +1,15 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Dark theme colors */
+@layer utilities {
+  .dark .bg-slate-50 { @apply bg-slate-900; }
+  .dark .bg-white { @apply bg-slate-800; }
+  .dark .bg-slate-100 { @apply bg-slate-700; }
+  .dark .bg-slate-100\/70 { @apply bg-slate-900; }
+  .dark .text-slate-900, .dark .text-slate-800 { @apply text-slate-100; }
+  .dark .text-slate-700, .dark .text-slate-600, .dark .text-slate-500 { @apply text-slate-300; }
+  .dark .border-slate-200, .dark .border-slate-100 { @apply border-slate-600; }
+  .dark input, .dark select, .dark textarea { @apply bg-slate-800 text-slate-100; }
+}

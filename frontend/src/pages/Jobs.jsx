@@ -1,4 +1,10 @@
+<<<<<<< HEAD
 import { useState, useMemo, useEffect } from 'react';
+=======
+import { useMemo } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import useDebounce from '../hooks/useDebounce.js';
+>>>>>>> 8e978b9 (Add devtrack phase 4 project)
 import useFetch from '../hooks/useFetch.js';
 import FetchStatus from '../components/FetchStatus.jsx';
 import JobCard from '../components/JobCard.jsx';
@@ -17,6 +23,7 @@ export default function Jobs() {
   const { savedIds, toggleSaved } = useApp();
   const { data, loading, error, retry } = useFetch('/api/jobs');
   const jobs = useMemo(() => data ?? [], [data]);
+<<<<<<< HEAD
   const [location, setLocation] = useState('all');
   const [remoteOnly, setRemoteOnly] = useState(false);
   const [query, setQuery] = useState('');
@@ -28,11 +35,41 @@ export default function Jobs() {
 
   // Go back to page 1 whenever the filters change.
   useEffect(() => setPage(1), [query, types, levels, bands, sort, location, remoteOnly]);
+=======
+  // Search, filters, sort and page are saved in the URL.
+  const [params, setParams] = useSearchParams();
+  const setParam = (key, value) => setParams((old) => {
+    const next = new URLSearchParams(old);
+    if (value) next.set(key, value); else next.delete(key);
+    if (key !== 'page') next.delete('page'); // a new filter starts at page 1
+    return next;
+  }, { replace: true });
+  const getList = (key) => params.get(key)?.split(',') ?? [];
+
+  const query = params.get('q') ?? '';
+  const search = useDebounce(query);
+  const types = getList('type');
+  const levels = getList('level');
+  const bands = getList('salary');
+  const sort = params.get('sort') ?? 'relevant';
+  const location = params.get('location') ?? 'all';
+  const remoteOnly = params.get('remote') === '1';
+  const page = Number(params.get('page')) || 1;
+
+  const setQuery = (v) => setParam('q', v);
+  const setTypes = (v) => setParam('type', v.join(','));
+  const setLevels = (v) => setParam('level', v.join(','));
+  const setBands = (v) => setParam('salary', v.join(','));
+  const setSort = (v) => setParam('sort', v);
+  const setLocation = (v) => setParam('location', v === 'all' ? '' : v);
+  const setRemoteOnly = (v) => setParam('remote', v ? '1' : '');
+  const setPage = (v) => setParam('page', String(v));
+>>>>>>> 8e978b9 (Add devtrack phase 4 project)
 
   const toggle = (list, setList, v) => setList(list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 
   const results = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const q = search.trim().toLowerCase();
     const list = jobs.filter((j) => {
       const text = `${j.title} ${j.company} ${j.location} ${j.skills.join(' ')}`.toLowerCase();
       if (location !== 'all' && j.location !== location) return false;
@@ -43,11 +80,19 @@ export default function Jobs() {
     if (sort === 'newest') list.sort((a, b) => a.postedDaysAgo - b.postedDaysAgo);
     if (sort === 'oldest') list.sort((a, b) => b.postedDaysAgo - a.postedDaysAgo);
     return list;
+<<<<<<< HEAD
   }, [jobs, query, types, levels, bands, sort, location, remoteOnly]);
 
   const totalPages = Math.max(1, Math.ceil(results.length / PER_PAGE));
   const shown = results.slice((page - 1) * PER_PAGE, page * PER_PAGE);
   const clearAll = () => { setQuery(''); setTypes([]); setLevels([]); setBands([]); setSort('relevant'); setLocation('all'); setRemoteOnly(false); };
+=======
+  }, [jobs, search, params]);
+
+  const totalPages = Math.max(1, Math.ceil(results.length / PER_PAGE));
+  const shown = results.slice((page - 1) * PER_PAGE, page * PER_PAGE);
+  const clearAll = () => setParams({}, { replace: true });
+>>>>>>> 8e978b9 (Add devtrack phase 4 project)
 
   const group = (title, items, selected, setSelected, border) => (
     <div className={`space-y-2 ${border ? 'border-t border-slate-100 pt-4' : ''}`}>

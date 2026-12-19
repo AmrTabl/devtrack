@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { useTheme } from '../context/ThemeContext.jsx';
 import { useApp } from '../context/AppContext.jsx';
 
 const links = [
@@ -11,6 +12,7 @@ const links = [
 
 export default function Navbar() {
   const { user, logout, savedIds } = useApp();
+  const { theme, toggleTheme } = useTheme();
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
   const initials = user ? user.name.split(' ').map((p) => p[0]).slice(0, 2).join('').toUpperCase() : '';
@@ -31,6 +33,7 @@ export default function Navbar() {
           </nav>
         </div>
         <div className="flex items-center gap-3">
+          <button type="button" onClick={toggleTheme} aria-label="Toggle dark mode">{theme === 'dark' ? '☀️' : '🌙'}</button>
           {user ? (
             <>
               <Link to="/saved" className="relative text-slate-500 hover:text-slate-700 p-2 rounded-full hover:bg-slate-100 text-lg" aria-label="Saved jobs">

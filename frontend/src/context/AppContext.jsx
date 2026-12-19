@@ -76,8 +76,11 @@ function DataLayer({ uid, auth, children }) {
   const [savedIds, setSavedIds] = useLocalStorage(`dt_saved_${uid}`, isDemo ? [3, 4] : []);
   const [profile, setProfile] = useLocalStorage(`dt_profile_${uid}`, isDemo ? demoProfile : emptyProfile);
 
-  const toggleSaved = (id) => setSavedIds((ids) => (ids.includes(id) ? ids.filter((i) => i !== id) : [...ids, id]));
+  const toggleSaved = useCallback(
+    (id) => setSavedIds((ids) => (ids.includes(id) ? ids.filter((i) => i !== id) : [...ids, id])),
+    [setSavedIds]);
 
+<<<<<<< HEAD
   // CREATE, UPDATE, DELETE: each one returns true if it worked.
   const addApplication = async (data) => {
     try {
@@ -87,10 +90,24 @@ function DataLayer({ uid, auth, children }) {
       return true;
     } catch {
       setToast('Could not add the application. Try again.');
+=======
+  // Optimistic UI: change the screen first, then call the API. Undo if it fails.
+  const addApplication = async (data) => {
+    const item = { ...data, id: `a${Date.now()}`, userId: uid, updatedAt: Date.now() };
+    setApplications((apps) => [item, ...apps]);
+    try {
+      await api.createApplication(item);
+      setToast('Application added');
+      return true;
+    } catch {
+      setApplications((apps) => apps.filter((a) => a.id !== item.id));
+      setToast('Could not add the application. Change undone.');
+>>>>>>> 8e978b9 (Add devtrack phase 4 project)
       return false;
     }
   };
   const updateApplication = async (id, data) => {
+<<<<<<< HEAD
     try {
       const saved = await api.patchApplication(id, { ...data, updatedAt: Date.now() });
       setApplications((apps) => apps.map((a) => (a.id === id ? saved : a)));
@@ -98,10 +115,23 @@ function DataLayer({ uid, auth, children }) {
       return true;
     } catch {
       setToast('Could not update the application. Try again.');
+=======
+    const old = applications.find((a) => a.id === id);
+    const changes = { ...data, updatedAt: Date.now() };
+    setApplications((apps) => apps.map((a) => (a.id === id ? { ...a, ...changes } : a)));
+    try {
+      await api.patchApplication(id, changes);
+      setToast('Application updated');
+      return true;
+    } catch {
+      setApplications((apps) => apps.map((a) => (a.id === id ? old : a)));
+      setToast('Could not update the application. Change undone.');
+>>>>>>> 8e978b9 (Add devtrack phase 4 project)
       return false;
     }
   };
   const deleteApplication = async (id) => {
+<<<<<<< HEAD
     try {
       await api.removeApplication(id);
       setApplications((apps) => apps.filter((a) => a.id !== id));
@@ -109,6 +139,17 @@ function DataLayer({ uid, auth, children }) {
       return true;
     } catch {
       setToast('Could not delete the application. Try again.');
+=======
+    const old = applications.find((a) => a.id === id);
+    setApplications((apps) => apps.filter((a) => a.id !== id));
+    try {
+      await api.removeApplication(id);
+      setToast('Application deleted');
+      return true;
+    } catch {
+      setApplications((apps) => [old, ...apps]);
+      setToast('Could not delete the application. Change undone.');
+>>>>>>> 8e978b9 (Add devtrack phase 4 project)
       return false;
     }
   };

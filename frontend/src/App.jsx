@@ -1,20 +1,25 @@
+import { lazy, Suspense } from 'react';
+import FetchStatus from './components/FetchStatus.jsx';
 import { Routes, Route } from 'react-router-dom';
 import { MainLayout, AuthLayout, ProtectedRoute } from './components/Layouts.jsx';
-import Home from './pages/Home.jsx';
-import Login from './pages/Login.jsx';
-import Register from './pages/Register.jsx';
-import ForgotPassword from './pages/ForgotPassword.jsx';
-import Jobs from './pages/Jobs.jsx';
-import JobDetails from './pages/JobDetails.jsx';
-import Dashboard from './pages/Dashboard.jsx';
-import Tracker from './pages/Tracker.jsx';
-import ApplicationForm from './pages/ApplicationForm.jsx';
-import SavedJobs from './pages/SavedJobs.jsx';
-import Profile from './pages/Profile.jsx';
-import NotFound from './pages/NotFound.jsx';
+
+// Each page is downloaded only when it is opened.
+const Home = lazy(() => import('./pages/Home.jsx'));
+const Login = lazy(() => import('./pages/Login.jsx'));
+const Register = lazy(() => import('./pages/Register.jsx'));
+const ForgotPassword = lazy(() => import('./pages/ForgotPassword.jsx'));
+const Jobs = lazy(() => import('./pages/Jobs.jsx'));
+const JobDetails = lazy(() => import('./pages/JobDetails.jsx'));
+const Dashboard = lazy(() => import('./pages/Dashboard.jsx'));
+const Tracker = lazy(() => import('./pages/Tracker.jsx'));
+const ApplicationForm = lazy(() => import('./pages/ApplicationForm.jsx'));
+const SavedJobs = lazy(() => import('./pages/SavedJobs.jsx'));
+const Profile = lazy(() => import('./pages/Profile.jsx'));
+const NotFound = lazy(() => import('./pages/NotFound.jsx'));
 
 export default function App() {
   return (
+    <Suspense fallback={<FetchStatus loading />}>
     <Routes>
       <Route element={<AuthLayout />}>
         <Route path="/login" element={<Login />} />
@@ -36,5 +41,6 @@ export default function App() {
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
+    </Suspense>
   );
 }

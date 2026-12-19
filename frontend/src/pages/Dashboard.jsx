@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell, PieChart, Pie, Legend } from 'recharts';
 import StatCard from '../components/StatCard.jsx';
@@ -18,8 +19,8 @@ export default function Dashboard() {
   const badge = (key) => STATUSES.find((s) => s.key === key);
 
   // Chart data is calculated from the live applications, so the charts update when data changes.
-  const stageData = STATUSES.map((s) => ({ name: s.label, value: count(s.key), color: s.color }));
-  const typeData = JOB_TYPES.map((t) => ({ name: t, value: applications.filter((a) => a.type === t).length, color: TYPE_COLORS[t] })).filter((d) => d.value > 0);
+  const stageData = useMemo(() => STATUSES.map((s) => ({ name: s.label, value: applications.filter((a) => a.status === s.key).length, color: s.color })), [applications]);
+  const typeData = useMemo(() => JOB_TYPES.map((t) => ({ name: t, value: applications.filter((a) => a.type === t).length, color: TYPE_COLORS[t] })).filter((d) => d.value > 0), [applications]);
 
   return (
     <div className="space-y-8">

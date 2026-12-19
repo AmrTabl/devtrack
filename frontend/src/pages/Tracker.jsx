@@ -1,6 +1,8 @@
 import { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import Button from '../components/Button.jsx';
+import { DndContext, PointerSensor, KeyboardSensor, useSensor, useSensors } from '@dnd-kit/core';
+import { Column, DragCard } from '../components/DragAndDrop.jsx';
 import Modal from '../components/Modal.jsx';
 import CompanyLogo from '../components/CompanyLogo.jsx';
 import { useApp } from '../context/AppContext.jsx';
@@ -13,6 +15,12 @@ export default function Tracker() {
   const [sort, setSort] = useState('newest');
   const [toDelete, setToDelete] = useState(null);
   const [tab, setTab] = useState('saved'); // which column is shown on mobile
+
+  const sensors = useSensors(useSensor(PointerSensor), useSensor(KeyboardSensor));
+  const onDragEnd = ({ active, over }) => {
+    const card = applications.find((a) => a.id === active.id);
+    if (over && card && card.status !== over.id) moveApplication(card.id, over.id);
+  };
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -66,18 +74,22 @@ export default function Tracker() {
         ))}
       </div>
 
+<<<<<<< HEAD
+=======
+      <DndContext sensors={sensors} onDragEnd={onDragEnd}>
+>>>>>>> 8e978b9 (Add devtrack phase 4 project)
       <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-4 gap-4 items-start">
         {STATUSES.map((s) => {
           const items = visible.filter((a) => a.status === s.key);
           return (
-            <section key={s.key} className={`${tab === s.key ? 'block' : 'hidden'} md:block bg-slate-100/70 p-4 rounded-2xl space-y-3 border border-slate-200/60`}>
+            <Column key={s.key} id={s.key} className={`${tab === s.key ? 'block' : 'hidden'} md:block bg-slate-100/70 p-4 rounded-2xl space-y-3 border border-slate-200/60`}>
               <div className="flex items-center justify-between px-1">
                 <div className="flex items-center gap-2"><span className={`w-2.5 h-2.5 rounded-full ${s.dot}`} /><h2 className="font-bold text-slate-800 text-sm">{s.label}</h2></div>
                 <span className={`text-xs font-bold px-2 py-0.5 rounded-full ${s.badge}`}>{items.length}</span>
               </div>
               {items.length === 0 && <p className="text-xs text-slate-600 px-1 py-2">Nothing here.</p>}
               {items.map((a) => (
-                <article key={a.id} className={`bg-white p-4 rounded-xl border shadow-sm space-y-3 ${a.status === 'offer' ? 'border-emerald-300' : 'border-slate-200'}`}>
+                <DragCard key={a.id} id={a.id} label={a.title} className={`bg-white p-4 rounded-xl border shadow-sm space-y-3 ${a.status === 'offer' ? 'border-emerald-300' : 'border-slate-200'}`}>
                   <div className="flex items-center justify-between">
                     <span className="text-xs text-slate-500 font-medium">{a.company}</span>
                     <CompanyLogo name={a.company} size="w-6 h-6 rounded-md text-xs" />
@@ -96,12 +108,14 @@ export default function Tracker() {
                     </div>
                   </div>
                   <p className="text-xs text-slate-500">Updated {timeAgo(a.updatedAt)}</p>
-                </article>
+                </DragCard>
               ))}
-            </section>
+            </Column>
           );
         })}
       </div>
+
+      </DndContext>
 
       <Modal open={!!toDelete} title="Delete application?" onClose={() => setToDelete(null)}>
         <p className="text-sm text-slate-600">{toDelete && `${toDelete.title} at ${toDelete.company}`} will be removed permanently.</p>
